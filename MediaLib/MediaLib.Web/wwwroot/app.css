@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MediaLib — design system aligned with the previous React frontend
+   Oxford Library — design system aligned with the previous React frontend
    (neutral near-white surfaces, white cards with hairline rings,
    vivid red primary accent, soft shadows, compact rounded controls)
    ========================================================================== */
@@ -895,40 +895,6 @@ main {
 
 .availability.is-available { color: var(--success); }
 .availability.is-out { color: var(--danger); }
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1.1rem;
-    margin-top: 3rem;
-}
-
-.feature-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.4rem;
-    box-shadow: var(--shadow-xs);
-}
-
-.feature-number {
-    color: var(--primary-strong);
-    font-weight: 700;
-    font-size: .74rem;
-    letter-spacing: .08em;
-}
-
-.feature-card h3 {
-    font-size: 1rem;
-    margin: .65rem 0 .35rem;
-}
-
-.feature-card p {
-    color: var(--muted-foreground);
-    font-size: .875rem;
-    margin: 0;
-    line-height: 1.55;
-}
 
 /* ---------- Filters and pagination ---------- */
 
