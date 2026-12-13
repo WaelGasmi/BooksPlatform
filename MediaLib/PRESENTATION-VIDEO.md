@@ -10,11 +10,14 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 
 | Rôle | Nom affiché | E-mail | Mot de passe |
 |---|---|---|---|
-| **Membre (utilisateur)** | Camille Martin | `membre@medialib.fr` | `Membre123!` |
-| Bibliothécaire | Louis Bernard | `bibliothecaire@medialib.fr` | `Biblio123!` |
-| **Administrateur** | Alice Durand | `admin@medialib.fr` | `Admin123!` |
+| **Membre (utilisateur)** | Ahmed | `ahmed@gmail.com` | `Ahmed.123` |
+| **Administrateur** | Wael | `wael@gmail.com` | `Wael.123` |
+| Bibliothécaire (secours) | Louis Bernard | `bibliothecaire@medialib.fr` | `Biblio123!` |
+| Membre (secours) | Camille Martin | `membre@medialib.fr` | `Membre123!` |
+| Admin (secours) | Alice Durand | `admin@medialib.fr` | `Admin123!` |
 
-> Les e-mails utilisent encore le domaine technique `medialib.fr` (données de démonstration) ; le nom affiché de l'application est **Oxford Library**.
+> Les deux comptes principaux sont **Ahmed** (membre) et **Wael** (administrateur). Ils sont recréés automatiquement par le seeder, même après une réinitialisation de la base.
+> Les comptes de secours utilisent le domaine technique `medialib.fr` ; le nom affiché de l'application est **Oxford Library**.
 > Respectez les majuscules et le `!` final des mots de passe.
 
 ---
@@ -43,7 +46,7 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
    cd C:\Studies\DotNet\Projects\BooksPlatform\MediaLib\MediaLib.Api
    dotnet run --no-build --launch-profile http
    ```
-   La base reseedée contient **30 livres**, **3 comptes** et **1 emprunt en cours** pour Camille Martin (*Les Misérables*).
+   La base reseedée contient **30 livres**, **5 comptes** et **1 emprunt en cours** pour Camille Martin (*Les Misérables*).
 4. **Navigateur** : Chrome ou Edge en plein écran (`F11`), barre de favoris masquée (`Ctrl+Shift+B`), zoom à **100 %**, un seul onglet, notifications coupées.
 5. **OBS** : capture de la fenêtre du navigateur, 1920×1080 / 30 fps, micro testé, curseur visible. Prévoir 1 seconde de pause après chaque clic.
 6. **Répétition** : faire un essai complet sans enregistrer, puis enregistrer en une seule prise.
@@ -86,8 +89,8 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 **À l'écran**
 1. Cliquer sur **Connexion** en haut à droite.
 2. Saisir lentement :
-   - E-mail : `membre@medialib.fr`
-   - Mot de passe : `Membre123!`
+   - E-mail : `ahmed@gmail.com`
+   - Mot de passe : `Ahmed.123`
 3. Cliquer sur **Se connecter**.
 4. Attendre l'arrivée sur le profil / accueil connecté.
 
@@ -132,8 +135,8 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 1. Cliquer sur **Déconnexion** en haut à droite.
 2. Cliquer sur **Connexion**.
 3. Saisir :
-   - E-mail : `admin@medialib.fr`
-   - Mot de passe : `Admin123!`
+   - E-mail : `wael@gmail.com`
+   - Mot de passe : `Wael.123`
 4. Cliquer sur **Se connecter**.
 5. Montrer que le menu affiche maintenant la section **Bibliothèque** : *Gestion du catalogue*, *Suivi des emprunts*, *Administration*.
 
@@ -173,7 +176,7 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 1. Cliquer sur **Suivi des emprunts**.
 2. Montrer les cartes de statistiques : *Emprunts en cours*, *En retard*, *Retours enregistrés*.
 3. Cocher **Uniquement les retards** puis décocher.
-4. Dans la ligne du **Petit Prince** emprunté par Camille Martin, cliquer sur **Retour**.
+4. Dans la ligne du **Petit Prince** emprunté par Ahmed, cliquer sur **Retour**.
 5. Montrer le message : « Retour enregistré. L'exemplaire est de nouveau disponible. »
 
 **Voix off**
@@ -215,7 +218,7 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 ## 5. Plan B et pièges à éviter
 
 - **Le bouton Emprunter est gris** : le livre n'a plus d'exemplaire. Enregistrer un retour via le compte admin, ou réinitialiser la base.
-- **« 5 emprunts maximum »** : Camille a déjà 5 prêts. Choisir un autre compte ou réinitialiser la base.
+- **« 5 emprunts maximum »** : Ahmed a déjà 5 prêts. Choisir l'autre compte ou réinitialiser la base.
 - **Connexion refusée** : vérifier les majuscules et le `!` ; après plusieurs essais, attendre une minute (limitation de débit sur l'authentification).
 - **ISBN refusé** : utiliser un ISBN-13 valide, par exemple `9780261103573` ou `9782070368228`.
 - **URL de couverture refusée** : elle doit commencer par `https://`.
@@ -229,7 +232,7 @@ Application : **http://localhost:5236** — API : **http://localhost:5195**
 
 - [ ] API (5195) et application (5236) démarrées et testées
 - [ ] Base reseedée (30 livres, 1 emprunt de démonstration)
-- [ ] Les 3 comptes testés (membre, bibliothécaire, admin)
+- [ ] Les comptes testés : Ahmed (membre), Wael (admin), bibliothécaire
 - [ ] `Le Petit Prince` disponible (ou autre livre choisi)
 - [ ] Navigateur en plein écran, zoom 100 %, favoris masqués
 - [ ] OBS configuré, micro testé, notification « Ne pas déranger » activée

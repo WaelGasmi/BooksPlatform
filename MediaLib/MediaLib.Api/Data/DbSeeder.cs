@@ -113,6 +113,10 @@ public static class DbSeeder
         await CreerUtilisateurAsync(userManager, "bibliothecaire@medialib.fr", "Biblio123!", "Bernard", "Louis", Roles.Bibliothecaire);
         await CreerUtilisateurAsync(userManager, "admin@medialib.fr", "Admin123!", "Durand", "Alice", Roles.Admin);
 
+        // Comptes personnalisés pour la démonstration
+        await CreerUtilisateurAsync(userManager, "ahmed@gmail.com", "Ahmed.123", "", "Ahmed", Roles.Membre);
+        await CreerUtilisateurAsync(userManager, "wael@gmail.com", "Wael.123", "", "Wael", Roles.Admin);
+
         await SeedEmpruntsAsync(db, userManager);
     }
 
