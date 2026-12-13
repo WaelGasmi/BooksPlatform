@@ -1,0 +1,584 @@
+@page "/gestion/catalogue"
+@attribute [Authorize(Roles = "Bibliothecaire,Admin")]
+@inject ApiClient Api
+
+<PageTitle>Gestion du catalogue — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Bibliothèque</p>
+        <h1>Gestion du catalogue</h1>
+        <p class="muted">Livres, auteurs et catégories.</p>
+    </div>
+    <button class="btn btn-primary" @onclick="NouveauLivre">+ Nouveau livre</button>
+</div>
+
+<div class="tabs">
+    <button class="tab @(_onglet == "livres" ? "active" : "")" @onclick="AfficherLivres">Livres</button>
+    <button class="tab @(_onglet == "auteurs" ? "active" : "")" @onclick="AfficherAuteurs">Auteurs</button>
+    <button class="tab @(_onglet == "categories" ? "active" : "")" @onclick="AfficherCategories">Catégories</button>
+</div>
+
+@if (_succes is not null)
+{
+    <div class="alert alert-success">@_succes</div>
+}
+@if (_erreur is not null)
+{
+    <div class="alert alert-danger">@_erreur</div>
+}
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement…</div>
+}
+else if (_onglet == "livres")
+{
+    <section class="section">
+        @if (_livreForm is not null)
+        {
+            <div class="editor-card">
+                <div class="editor-head">
+                    <h2>@(_livreIdEnEdition is null ? "Ajouter un livre" : "Modifier le livre")</h2>
+                    <button class="btn btn-sm btn-outline-dark" @onclick="AnnulerLivre">Annuler</button>
+                </div>
+
+                <EditForm Model="_livreForm" OnValidSubmit="EnregistrerLivreAsync">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Titre</label>
+                            <InputText class="form-control" @bind-Value="_livreForm.Titre" />
+                            <ValidationMessage For="() => _livreForm.Titre" class="validation-message" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ISBN</label>
+                            <InputText class="form-control" @bind-Value="_livreForm.ISBN" />
+                            <ValidationMessage For="() => _livreForm.ISBN" class="validation-message" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Auteur</label>
+                            <InputSelect class="form-select" @bind-Value="_livreForm.AuteurId">
+                                @foreach (var auteur in _auteurs)
+                                {
+                                    <option value="@auteur.Id">@auteur.NomComplet</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => _livreForm.AuteurId" class="validation-message" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Catégorie</label>
+                            <InputSelect class="form-select" @bind-Value="_livreForm.CategorieId">
+                                @foreach (var categorie in _categories)
+                                {
+                                    <option value="@categorie.Id">@categorie.Libelle</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => _livreForm.CategorieId" class="validation-message" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Année</label>
+                            <InputNumber class="form-control" @bind-Value="_livreForm.AnneePublication" />
+                            <ValidationMessage For="() => _livreForm.AnneePublication" class="validation-message" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Exemplaires</label>
+                            <InputNumber class="form-control" @bind-Value="_livreForm.NombreExemplaires" />
+                            <ValidationMessage For="() => _livreForm.NombreExemplaires" class="validation-message" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">URL de couverture (optionnel)</label>
+                            <InputText class="form-control" @bind-Value="_livreForm.CouvertureUrl" />
+                            <ValidationMessage For="() => _livreForm.CouvertureUrl" class="validation-message" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Résumé</label>
+                            <InputTextArea class="form-control" rows="4" @bind-Value="_livreForm.Resume" />
+                            <ValidationMessage For="() => _livreForm.Resume" class="validation-message" />
+                        </div>
+                    </div>
+                    @if (_erreurFormulaire is not null)
+                    {
+                        <div class="alert alert-danger mt-3">@_erreurFormulaire</div>
+                    }
+                    <button class="btn btn-primary mt-3" type="submit" disabled="@_traitement">
+                        @(_traitement ? "Enregistrement…" : "Enregistrer")
+                    </button>
+                </EditForm>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table app-table">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Auteur</th>
+                        <th>Catégorie</th>
+                        <th>ISBN</th>
+                        <th>Dispo.</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var livre in _livres)
+                    {
+                        <tr>
+                            <td><a href="@($"/livres/{livre.Id}")">@livre.Titre</a></td>
+                            <td>@livre.Auteur</td>
+                            <td>@livre.Categorie</td>
+                            <td class="mono">@livre.ISBN</td>
+                            <td>@livre.NombreDisponibles / @livre.NombreExemplaires</td>
+                            <td class="text-end table-actions">
+                                <button class="btn btn-sm btn-outline-dark" @onclick="() => ModifierLivreAsync(livre.Id)">Modifier</button>
+                                @if (_suppressionLivreId == livre.Id)
+                                {
+                                    <button class="btn btn-sm btn-danger" @onclick="() => SupprimerLivreAsync(livre.Id)">Confirmer</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="AnnulerSuppression">Annuler</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DemanderSuppressionLivre(livre.Id)">Supprimer</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else if (_onglet == "auteurs")
+{
+    <section class="section">
+        @if (_auteurForm is not null)
+        {
+            <div class="editor-card">
+                <div class="editor-head">
+                    <h2>@(_auteurIdEnEdition is null ? "Ajouter un auteur" : "Modifier l'auteur")</h2>
+                    <button class="btn btn-sm btn-outline-dark" @onclick="AnnulerAuteur">Annuler</button>
+                </div>
+                <EditForm Model="_auteurForm" OnValidSubmit="EnregistrerAuteurAsync">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Prénom</label>
+                            <InputText class="form-control" @bind-Value="_auteurForm.Prenom" />
+                            <ValidationMessage For="() => _auteurForm.Prenom" class="validation-message" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Nom</label>
+                            <InputText class="form-control" @bind-Value="_auteurForm.Nom" />
+                            <ValidationMessage For="() => _auteurForm.Nom" class="validation-message" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Biographie</label>
+                            <InputTextArea class="form-control" rows="3" @bind-Value="_auteurForm.Biographie" />
+                        </div>
+                    </div>
+                    @if (_erreurFormulaire is not null)
+                    {
+                        <div class="alert alert-danger mt-3">@_erreurFormulaire</div>
+                    }
+                    <button class="btn btn-primary mt-3" type="submit" disabled="@_traitement">Enregistrer</button>
+                </EditForm>
+            </div>
+        }
+        else
+        {
+            <button class="btn btn-primary mb-3" @onclick="NouvelAuteur">+ Nouvel auteur</button>
+        }
+
+        <div class="table-responsive">
+            <table class="table app-table">
+                <thead>
+                    <tr><th>Auteur</th><th>Livres</th><th>Biographie</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var auteur in _auteurs)
+                    {
+                        <tr>
+                            <td><strong>@auteur.NomComplet</strong></td>
+                            <td>@auteur.NombreLivres</td>
+                            <td class="clamp">@auteur.Biographie</td>
+                            <td class="text-end table-actions">
+                                <button class="btn btn-sm btn-outline-dark" @onclick="() => ModifierAuteur(auteur)">Modifier</button>
+                                @if (_suppressionAuteurId == auteur.Id)
+                                {
+                                    <button class="btn btn-sm btn-danger" @onclick="() => SupprimerAuteurAsync(auteur.Id)">Confirmer</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="AnnulerSuppression">Annuler</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DemanderSuppressionAuteur(auteur.Id)">Supprimer</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    <section class="section">
+        @if (_categorieForm is not null)
+        {
+            <div class="editor-card">
+                <div class="editor-head">
+                    <h2>@(_categorieIdEnEdition is null ? "Ajouter une catégorie" : "Modifier la catégorie")</h2>
+                    <button class="btn btn-sm btn-outline-dark" @onclick="AnnulerCategorie">Annuler</button>
+                </div>
+                <EditForm Model="_categorieForm" OnValidSubmit="EnregistrerCategorieAsync">
+                    <DataAnnotationsValidator />
+                    <div class="mb-3">
+                        <label class="form-label">Libellé</label>
+                        <InputText class="form-control" @bind-Value="_categorieForm.Libelle" />
+                        <ValidationMessage For="() => _categorieForm.Libelle" class="validation-message" />
+                    </div>
+                    @if (_erreurFormulaire is not null)
+                    {
+                        <div class="alert alert-danger">@_erreurFormulaire</div>
+                    }
+                    <button class="btn btn-primary" type="submit" disabled="@_traitement">Enregistrer</button>
+                </EditForm>
+            </div>
+        }
+        else
+        {
+            <button class="btn btn-primary mb-3" @onclick="NouvelleCategorie">+ Nouvelle catégorie</button>
+        }
+
+        <div class="table-responsive">
+            <table class="table app-table">
+                <thead><tr><th>Catégorie</th><th>Livres</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var categorie in _categories)
+                    {
+                        <tr>
+                            <td><strong>@categorie.Libelle</strong></td>
+                            <td>@categorie.NombreLivres</td>
+                            <td class="text-end table-actions">
+                                <button class="btn btn-sm btn-outline-dark" @onclick="() => ModifierCategorie(categorie)">Modifier</button>
+                                @if (_suppressionCategorieId == categorie.Id)
+                                {
+                                    <button class="btn btn-sm btn-danger" @onclick="() => SupprimerCategorieAsync(categorie.Id)">Confirmer</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="AnnulerSuppression">Annuler</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DemanderSuppressionCategorie(categorie.Id)">Supprimer</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private string _onglet = "livres";
+    private PageResult<LivreDto>? _pageLivres;
+    private List<LivreDto> _livres = [];
+    private IReadOnlyList<AuteurDto> _auteurs = [];
+    private IReadOnlyList<CategorieDto> _categories = [];
+    private bool _chargement = true;
+    private bool _traitement;
+    private string? _erreur;
+    private string? _erreurFormulaire;
+    private string? _succes;
+
+    private LivreUpsertDto? _livreForm;
+    private int? _livreIdEnEdition;
+    private AuteurUpsertDto? _auteurForm;
+    private int? _auteurIdEnEdition;
+    private CategorieUpsertDto? _categorieForm;
+    private int? _categorieIdEnEdition;
+
+    private int? _suppressionLivreId;
+    private int? _suppressionAuteurId;
+    private int? _suppressionCategorieId;
+
+    protected override Task OnInitializedAsync() => ChargerToutAsync();
+
+    private async Task ChargerToutAsync()
+    {
+        _chargement = true;
+        try
+        {
+            _auteurs = await Api.ObtenirAuteursAsync();
+            _categories = await Api.ObtenirCategoriesAsync();
+            _pageLivres = await Api.ObtenirLivresAsync(pageSize: 50);
+            _livres = _pageLivres.Items.ToList();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private void AfficherLivres() => ChangerOnglet("livres");
+    private void AfficherAuteurs() => ChangerOnglet("auteurs");
+    private void AfficherCategories() => ChangerOnglet("categories");
+
+    private void ChangerOnglet(string onglet)
+    {
+        _onglet = onglet;
+        _erreur = null;
+        _succes = null;
+        _erreurFormulaire = null;
+        _suppressionLivreId = _suppressionAuteurId = _suppressionCategorieId = null;
+    }
+
+    private void NouveauLivre()
+    {
+        _livreIdEnEdition = null;
+        _livreForm = new LivreUpsertDto
+        {
+            AuteurId = _auteurs.FirstOrDefault()?.Id ?? 0,
+            CategorieId = _categories.FirstOrDefault()?.Id ?? 0,
+            AnneePublication = DateTime.UtcNow.Year
+        };
+        _erreurFormulaire = null;
+        _succes = null;
+    }
+
+    private async Task ModifierLivreAsync(int id)
+    {
+        try
+        {
+            var livre = await Api.ObtenirLivreAsync(id);
+            _livreIdEnEdition = id;
+            _livreForm = new LivreUpsertDto
+            {
+                Titre = livre.Titre,
+                ISBN = livre.ISBN,
+                Resume = livre.Resume,
+                AnneePublication = livre.AnneePublication,
+                NombreExemplaires = livre.NombreExemplaires,
+                CouvertureUrl = livre.CouvertureUrl,
+                AuteurId = livre.AuteurId,
+                CategorieId = livre.CategorieId
+            };
+            _erreurFormulaire = null;
+            _succes = null;
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private async Task EnregistrerLivreAsync()
+    {
+        if (_livreForm is null) return;
+        _traitement = true;
+        _erreurFormulaire = null;
+        try
+        {
+            if (_livreIdEnEdition is int id)
+                await Api.ModifierLivreAsync(id, _livreForm);
+            else
+                await Api.CreerLivreAsync(_livreForm);
+
+            _succes = _livreIdEnEdition is null ? "Livre ajouté au catalogue." : "Livre modifié.";
+            _livreForm = null;
+            _livreIdEnEdition = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreurFormulaire = ex.Message;
+        }
+        finally
+        {
+            _traitement = false;
+        }
+    }
+
+    private void AnnulerLivre()
+    {
+        _livreForm = null;
+        _livreIdEnEdition = null;
+        _erreurFormulaire = null;
+    }
+
+    private void DemanderSuppressionLivre(int id)
+    {
+        _suppressionLivreId = id;
+        _suppressionAuteurId = _suppressionCategorieId = null;
+    }
+
+    private async Task SupprimerLivreAsync(int id)
+    {
+        try
+        {
+            await Api.SupprimerLivreAsync(id);
+            _suppressionLivreId = null;
+            _succes = "Livre supprimé.";
+            _erreur = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private void NouvelAuteur()
+    {
+        _auteurIdEnEdition = null;
+        _auteurForm = new AuteurUpsertDto();
+        _erreurFormulaire = null;
+    }
+
+    private void ModifierAuteur(AuteurDto auteur)
+    {
+        _auteurIdEnEdition = auteur.Id;
+        _auteurForm = new AuteurUpsertDto
+        {
+            Nom = auteur.Nom,
+            Prenom = auteur.Prenom,
+            Biographie = auteur.Biographie
+        };
+        _erreurFormulaire = null;
+    }
+
+    private async Task EnregistrerAuteurAsync()
+    {
+        if (_auteurForm is null) return;
+        _traitement = true;
+        _erreurFormulaire = null;
+        try
+        {
+            if (_auteurIdEnEdition is int id)
+                await Api.ModifierAuteurAsync(id, _auteurForm);
+            else
+                await Api.CreerAuteurAsync(_auteurForm);
+
+            _succes = _auteurIdEnEdition is null ? "Auteur ajouté." : "Auteur modifié.";
+            _auteurForm = null;
+            _auteurIdEnEdition = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreurFormulaire = ex.Message;
+        }
+        finally
+        {
+            _traitement = false;
+        }
+    }
+
+    private void AnnulerAuteur()
+    {
+        _auteurForm = null;
+        _auteurIdEnEdition = null;
+        _erreurFormulaire = null;
+    }
+
+    private void DemanderSuppressionAuteur(int id)
+    {
+        _suppressionAuteurId = id;
+        _suppressionLivreId = _suppressionCategorieId = null;
+    }
+
+    private async Task SupprimerAuteurAsync(int id)
+    {
+        try
+        {
+            await Api.SupprimerAuteurAsync(id);
+            _suppressionAuteurId = null;
+            _succes = "Auteur supprimé.";
+            _erreur = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private void NouvelleCategorie()
+    {
+        _categorieIdEnEdition = null;
+        _categorieForm = new CategorieUpsertDto();
+        _erreurFormulaire = null;
+    }
+
+    private void ModifierCategorie(CategorieDto categorie)
+    {
+        _categorieIdEnEdition = categorie.Id;
+        _categorieForm = new CategorieUpsertDto { Libelle = categorie.Libelle };
+        _erreurFormulaire = null;
+    }
+
+    private async Task EnregistrerCategorieAsync()
+    {
+        if (_categorieForm is null) return;
+        _traitement = true;
+        _erreurFormulaire = null;
+        try
+        {
+            if (_categorieIdEnEdition is int id)
+                await Api.ModifierCategorieAsync(id, _categorieForm);
+            else
+                await Api.CreerCategorieAsync(_categorieForm);
+
+            _succes = _categorieIdEnEdition is null ? "Catégorie ajoutée." : "Catégorie modifiée.";
+            _categorieForm = null;
+            _categorieIdEnEdition = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreurFormulaire = ex.Message;
+        }
+        finally
+        {
+            _traitement = false;
+        }
+    }
+
+    private void AnnulerCategorie()
+    {
+        _categorieForm = null;
+        _categorieIdEnEdition = null;
+        _erreurFormulaire = null;
+    }
+
+    private void DemanderSuppressionCategorie(int id)
+    {
+        _suppressionCategorieId = id;
+        _suppressionLivreId = _suppressionAuteurId = null;
+    }
+
+    private async Task SupprimerCategorieAsync(int id)
+    {
+        try
+        {
+            await Api.SupprimerCategorieAsync(id);
+            _suppressionCategorieId = null;
+            _succes = "Catégorie supprimée.";
+            _erreur = null;
+            await ChargerToutAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private void AnnulerSuppression()
+    {
+        _suppressionLivreId = _suppressionAuteurId = _suppressionCategorieId = null;
+    }
+}

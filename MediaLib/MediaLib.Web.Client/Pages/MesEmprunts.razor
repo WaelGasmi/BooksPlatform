@@ -1,0 +1,137 @@
+@page "/mes-emprunts"
+@attribute [Authorize]
+@inject ApiClient Api
+
+<PageTitle>Mes emprunts — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Mon espace</p>
+        <h1>Mes emprunts</h1>
+        <p class="muted">Vos lectures en cours et votre historique.</p>
+    </div>
+    <a class="btn btn-primary" href="catalogue">Emprunter un livre</a>
+</div>
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement de vos emprunts…</div>
+}
+else if (_erreur is not null)
+{
+    <div class="alert alert-danger">@_erreur</div>
+}
+else
+{
+    @if (_enRetard.Count > 0)
+    {
+        <div class="alert alert-warning">
+            <strong>@_enRetard.Count emprunt(s) en retard.</strong>
+            Pensez à les rapporter rapidement à la médiathèque.
+        </div>
+    }
+
+    <section class="section">
+        <div class="section-head">
+            <h2>En cours <span class="count-pill">@_enCours.Count</span></h2>
+            <span class="muted">5 emprunts maximum</span>
+        </div>
+
+        @if (_enCours.Count == 0)
+        {
+            <div class="empty-state">Aucun emprunt en cours. Le prochain livre vous attend au catalogue.</div>
+        }
+        else
+        {
+            <div class="loan-list">
+                @foreach (var emprunt in _enCours)
+                {
+                    <article class="loan-card @(emprunt.EnRetard ? "overdue" : "")">
+                        <div class="loan-cover" style="--cover-hue:@((emprunt.LivreId * 47) % 360)"></div>
+                        <div class="loan-main">
+                            <h3><a href="@($"/livres/{emprunt.LivreId}")">@emprunt.LivreTitre</a></h3>
+                            <p>Emprunté le @emprunt.DateEmprunt.ToLocalTime().ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="loan-dates">
+                            <span class="meta-label">Retour prévu</span>
+                            <strong>@emprunt.DateRetourPrevue.ToLocalTime().ToString("dd/MM/yyyy")</strong>
+                            @if (emprunt.EnRetard)
+                            {
+                                <span class="status status-late">En retard de @Math.Abs(emprunt.JoursRestants) jour(s)</span>
+                            }
+                            else
+                            {
+                                <span class="status status-ok">@emprunt.JoursRestants jour(s) restant(s)</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2>Historique <span class="count-pill">@_historique.Count</span></h2>
+        </div>
+
+        @if (_historique.Count == 0)
+        {
+            <div class="empty-state">Votre historique est vide pour le moment.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table app-table">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Emprunté le</th>
+                            <th>Retourné le</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emprunt in _historique)
+                        {
+                            <tr>
+                                <td><a href="@($"/livres/{emprunt.LivreId}")">@emprunt.LivreTitre</a></td>
+                                <td>@emprunt.DateEmprunt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                <td>@(emprunt.DateRetourEffective?.ToLocalTime().ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td><span class="status status-returned">Rendu</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<EmpruntDto> _emprunts = [];
+    private List<EmpruntDto> _enCours = [];
+    private List<EmpruntDto> _historique = [];
+    private List<EmpruntDto> _enRetard = [];
+    private bool _chargement = true;
+    private string? _erreur;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _emprunts = await Api.ObtenirMesEmpruntsAsync();
+            _enCours = _emprunts.Where(e => e.EstEnCours).ToList();
+            _historique = _emprunts.Where(e => !e.EstEnCours).ToList();
+            _enRetard = _enCours.Where(e => e.EnRetard).ToList();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+}

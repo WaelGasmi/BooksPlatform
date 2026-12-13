@@ -1,0 +1,61 @@
+﻿<div class="sidebar-header">
+    <a class="brand" href="/">
+        <span class="brand-mark">M</span>
+        <span>
+            <strong>MediaLib</strong>
+            <small>Médiathèque</small>
+        </span>
+    </a>
+</div>
+
+<input type="checkbox" title="Navigation" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+            <span class="nav-dot"></span> Accueil
+        </NavLink>
+        <NavLink class="nav-link" href="catalogue">
+            <span class="nav-dot"></span> Catalogue
+        </NavLink>
+
+        <AuthorizeView Roles="Membre,Bibliothecaire,Admin">
+            <Authorized>
+                <div class="nav-section">Mon espace</div>
+                <NavLink class="nav-link" href="mes-emprunts">
+                    <span class="nav-dot"></span> Mes emprunts
+                </NavLink>
+                <NavLink class="nav-link" href="profil">
+                    <span class="nav-dot"></span> Mon profil
+                </NavLink>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Bibliothecaire,Admin">
+            <Authorized>
+                <div class="nav-section">Bibliothèque</div>
+                <NavLink class="nav-link" href="gestion/catalogue">
+                    <span class="nav-dot"></span> Gestion du catalogue
+                </NavLink>
+                <NavLink class="nav-link" href="gestion/emprunts">
+                    <span class="nav-dot"></span> Suivi des emprunts
+                </NavLink>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="nav-section">Administration</div>
+                <NavLink class="nav-link" href="administration">
+                    <span class="nav-dot"></span> Utilisateurs
+                </NavLink>
+            </Authorized>
+        </AuthorizeView>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span>10 auteurs</span>
+        <span>30 livres</span>
+        <span>5 catégories</span>
+    </div>
+</div>

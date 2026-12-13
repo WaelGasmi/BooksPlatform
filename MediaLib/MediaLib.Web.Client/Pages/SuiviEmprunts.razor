@@ -1,0 +1,157 @@
+@page "/gestion/emprunts"
+@attribute [Authorize(Roles = "Bibliothecaire,Admin")]
+@inject ApiClient Api
+
+<PageTitle>Suivi des emprunts — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Bibliothèque</p>
+        <h1>Suivi des emprunts</h1>
+        <p class="muted">Tous les emprunts en cours et l'historique récent.</p>
+    </div>
+    <label class="form-check filter-check">
+        <input class="form-check-input" type="checkbox" @bind="_filtreRetard" @bind:after="ChargerAsync" />
+        <span class="form-check-label">Uniquement les retards</span>
+    </label>
+</div>
+
+@if (_succes is not null)
+{
+    <div class="alert alert-success">@_succes</div>
+}
+@if (_erreur is not null)
+{
+    <div class="alert alert-danger">@_erreur</div>
+}
+
+<div class="stat-row">
+    <div class="stat-card">
+        <span class="stat-number">@_emprunts.Count(e => e.EstEnCours)</span>
+        <span class="stat-label">Emprunts en cours</span>
+    </div>
+    <div class="stat-card stat-danger">
+        <span class="stat-number">@_emprunts.Count(e => e.EnRetard)</span>
+        <span class="stat-label">En retard</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">@_emprunts.Count(e => !e.EstEnCours)</span>
+        <span class="stat-label">Retours enregistrés</span>
+    </div>
+</div>
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement des emprunts…</div>
+}
+else if (_emprunts.Count == 0)
+{
+    <div class="empty-state">Aucun emprunt à afficher.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table app-table">
+            <thead>
+                <tr>
+                    <th>Livre</th>
+                    <th>Utilisateur</th>
+                    <th>Emprunté le</th>
+                    <th>Retour prévu</th>
+                    <th>Retour effectif</th>
+                    <th>Statut</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var emprunt in _emprunts)
+                {
+                    <tr class="@(emprunt.EnRetard ? "row-danger" : "")">
+                        <td><a href="@($"/livres/{emprunt.LivreId}")">@emprunt.LivreTitre</a></td>
+                        <td>
+                            <strong>@emprunt.UtilisateurNomComplet</strong>
+                            <div class="muted small">@emprunt.UtilisateurEmail</div>
+                        </td>
+                        <td>@emprunt.DateEmprunt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>@emprunt.DateRetourPrevue.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>@(emprunt.DateRetourEffective?.ToLocalTime().ToString("dd/MM/yyyy") ?? "—")</td>
+                        <td>
+                            @if (!emprunt.EstEnCours)
+                            {
+                                <span class="status status-returned">Rendu</span>
+                            }
+                            else if (emprunt.EnRetard)
+                            {
+                                <span class="status status-late">Retard de @Math.Abs(emprunt.JoursRestants) j</span>
+                            }
+                            else
+                            {
+                                <span class="status status-ok">@emprunt.JoursRestants j restants</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (emprunt.EstEnCours)
+                            {
+                                <button class="btn btn-sm btn-primary"
+                                        disabled="@(_traitementId == emprunt.Id)"
+                                        @onclick="() => EnregistrerRetourAsync(emprunt.Id)">
+                                    @(_traitementId == emprunt.Id ? "…" : "Retour")
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<EmpruntDto> _emprunts = [];
+    private bool _filtreRetard;
+    private bool _chargement = true;
+    private int? _traitementId;
+    private string? _erreur;
+    private string? _succes;
+
+    protected override Task OnInitializedAsync() => ChargerAsync();
+
+    private async Task ChargerAsync()
+    {
+        _chargement = true;
+        _erreur = null;
+        try
+        {
+            _emprunts = await Api.ObtenirTousEmpruntsAsync(_filtreRetard ? true : null);
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private async Task EnregistrerRetourAsync(int id)
+    {
+        _traitementId = id;
+        _erreur = null;
+        _succes = null;
+        try
+        {
+            await Api.EnregistrerRetourAsync(id);
+            _succes = "Retour enregistré. L'exemplaire est de nouveau disponible.";
+            await ChargerAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _traitementId = null;
+        }
+    }
+}

@@ -1,0 +1,129 @@
+@page "/profil"
+@attribute [Authorize]
+@inject ApiClient Api
+
+<PageTitle>Mon profil — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Mon espace</p>
+        <h1>Mon profil</h1>
+        <p class="muted">Vos informations personnelles.</p>
+    </div>
+</div>
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement du profil…</div>
+}
+else if (_profil is null)
+{
+    <div class="alert alert-danger">@(_erreur ?? "Profil introuvable.")</div>
+}
+else
+{
+    <div class="profile-layout">
+        <section class="profile-card">
+            <div class="profile-avatar">@Initiales</div>
+            <h2>@_profil.NomComplet</h2>
+            <p class="muted">@_profil.Email</p>
+            <div class="role-list">
+                @foreach (var role in _profil.Roles)
+                {
+                    <span class="badge-category">@role</span>
+                }
+            </div>
+            <hr />
+            <dl class="profile-meta">
+                <dt>Date d'inscription</dt>
+                <dd>@_profil.DateInscription.ToLocalTime().ToString("dd/MM/yyyy")</dd>
+                <dt>Statut</dt>
+                <dd>@(_profil.EstActif ? "Compte actif" : "Compte désactivé")</dd>
+            </dl>
+        </section>
+
+        <section class="form-card">
+            <h2>Modifier mes informations</h2>
+            <p class="muted">L'adresse e-mail ne peut pas être modifiée pour le moment.</p>
+
+            @if (_succes is not null)
+            {
+                <div class="alert alert-success">@_succes</div>
+            }
+            @if (_erreur is not null)
+            {
+                <div class="alert alert-danger">@_erreur</div>
+            }
+
+            <EditForm Model="_modele" OnValidSubmit="EnregistrerAsync">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Prénom</label>
+                        <InputText class="form-control" @bind-Value="_modele.Prenom" />
+                        <ValidationMessage For="() => _modele.Prenom" class="validation-message" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nom</label>
+                        <InputText class="form-control" @bind-Value="_modele.Nom" />
+                        <ValidationMessage For="() => _modele.Nom" class="validation-message" />
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-4" type="submit" disabled="@_traitement">
+                    @(_traitement ? "Enregistrement…" : "Enregistrer")
+                </button>
+            </EditForm>
+        </section>
+    </div>
+}
+
+@code {
+    private UtilisateurDto? _profil;
+    private ModifierProfilDto _modele = new();
+    private bool _chargement = true;
+    private bool _traitement;
+    private string? _erreur;
+    private string? _succes;
+
+    private string Initiales =>
+        _profil is null
+            ? "?"
+            : $"{_profil.Prenom.FirstOrDefault()}{_profil.Nom.FirstOrDefault()}".ToUpperInvariant();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _profil = await Api.ObtenirMonProfilAsync();
+            _modele = new ModifierProfilDto { Prenom = _profil.Prenom, Nom = _profil.Nom };
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private async Task EnregistrerAsync()
+    {
+        _traitement = true;
+        _erreur = null;
+        _succes = null;
+        try
+        {
+            _profil = await Api.ModifierMonProfilAsync(_modele);
+            _succes = "Profil mis à jour.";
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _traitement = false;
+        }
+    }
+}

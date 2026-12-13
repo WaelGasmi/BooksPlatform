@@ -1,0 +1,34 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthProvider
+
+@if (_accesRefuse)
+{
+    <div class="state-page">
+        <h1>Accès refusé</h1>
+        <p>Votre compte ne possède pas le rôle nécessaire pour consulter cette page.</p>
+        <a class="btn btn-primary" href="/">Retour à l'accueil</a>
+    </div>
+}
+else
+{
+    <div class="loading-state">Redirection vers la connexion…</div>
+}
+
+@code {
+    private bool _accesRefuse;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var etat = await AuthProvider.GetAuthenticationStateAsync();
+        if (etat.User.Identity?.IsAuthenticated == true)
+        {
+            _accesRefuse = true;
+            return;
+        }
+
+        var chemin = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var retour = string.IsNullOrWhiteSpace(chemin) ? "/" : "/" + chemin;
+        Navigation.NavigateTo($"/connexion?returnUrl={Uri.EscapeDataString(retour)}", replace: true);
+    }
+}

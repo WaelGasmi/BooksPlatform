@@ -1,0 +1,170 @@
+@page "/administration"
+@attribute [Authorize(Roles = "Admin")]
+@inject ApiClient Api
+@inject AuthenticationStateProvider AuthProvider
+
+<PageTitle>Administration — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Administration</p>
+        <h1>Utilisateurs</h1>
+        <p class="muted">Rôles et activation des comptes.</p>
+    </div>
+    <span class="result-count">@_utilisateurs.Count compte(s)</span>
+</div>
+
+@if (_succes is not null)
+{
+    <div class="alert alert-success">@_succes</div>
+}
+@if (_erreur is not null)
+{
+    <div class="alert alert-danger">@_erreur</div>
+}
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement des utilisateurs…</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table app-table">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Inscription</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var utilisateur in _utilisateurs)
+                {
+                    <tr class="@(!utilisateur.EstActif ? "row-muted" : "")">
+                        <td>
+                            <strong>@utilisateur.NomComplet</strong>
+                            @if (utilisateur.Id == _monId)
+                            {
+                                <span class="count-pill">vous</span>
+                            }
+                            <div class="muted small">@utilisateur.Email</div>
+                        </td>
+                        <td>@utilisateur.DateInscription.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <select class="form-select form-select-sm role-select"
+                                    value="@RoleDe(utilisateur)"
+                                    disabled="@(_traitementId == utilisateur.Id)"
+                                    @onchange="e => ChangerRoleAsync(utilisateur, e.Value?.ToString())">
+                                <option value="Membre">Membre</option>
+                                <option value="Bibliothecaire">Bibliothécaire</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </td>
+                        <td>
+                            @if (utilisateur.EstActif)
+                            {
+                                <span class="status status-ok">Actif</span>
+                            }
+                            else
+                            {
+                                <span class="status status-late">Désactivé</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm @(utilisateur.EstActif ? "btn-outline-danger" : "btn-outline-success")"
+                                    disabled="@(_traitementId == utilisateur.Id)"
+                                    @onclick="() => ChangerActivationAsync(utilisateur)">
+                                @(utilisateur.EstActif ? "Désactiver" : "Activer")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<UtilisateurDto> _utilisateurs = [];
+    private string? _monId;
+    private bool _chargement = true;
+    private string? _traitementId;
+    private string? _erreur;
+    private string? _succes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var etat = await AuthProvider.GetAuthenticationStateAsync();
+        _monId = etat.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        await ChargerAsync();
+    }
+
+    private async Task ChargerAsync()
+    {
+        _chargement = true;
+        try
+        {
+            _utilisateurs = await Api.ObtenirUtilisateursAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private static string RoleDe(UtilisateurDto utilisateur) =>
+        utilisateur.Roles.FirstOrDefault() ?? "Membre";
+
+    private async Task ChangerRoleAsync(UtilisateurDto utilisateur, string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role) || role == RoleDe(utilisateur)) return;
+
+        _traitementId = utilisateur.Id;
+        _erreur = null;
+        _succes = null;
+        try
+        {
+            await Api.ChangerRoleAsync(utilisateur.Id, role);
+            _succes = $"Rôle de {utilisateur.NomComplet} modifié en {role}.";
+            await ChargerAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _traitementId = null;
+        }
+    }
+
+    private async Task ChangerActivationAsync(UtilisateurDto utilisateur)
+    {
+        _traitementId = utilisateur.Id;
+        _erreur = null;
+        _succes = null;
+        try
+        {
+            await Api.ChangerActivationAsync(utilisateur.Id, !utilisateur.EstActif);
+            _succes = utilisateur.EstActif
+                ? $"Le compte de {utilisateur.NomComplet} a été désactivé."
+                : $"Le compte de {utilisateur.NomComplet} a été activé.";
+            await ChargerAsync();
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _traitementId = null;
+        }
+    }
+}

@@ -1,0 +1,681 @@
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "Harry Potter and the Sorcerer's Stone",
+      "authors": [
+        "J.K. Rowling"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780439708180",
+      "price": "12.99",
+      "description": "A young wizard discovers his magical heritage.",
+      "nbPages": 309,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780439708180-L.jpg"
+    },
+    {
+      "id": 2,
+      "title": "Harry Potter and the Chamber of Secrets",
+      "authors": [
+        "J.K. Rowling"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780439064873",
+      "price": "13.99",
+      "description": "Harry returns to Hogwarts for his second year.",
+      "nbPages": 341,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780439064873-L.jpg"
+    },
+    {
+      "id": 3,
+      "title": "The Hobbit",
+      "authors": [
+        "J.R.R. Tolkien"
+      ],
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "isbn": "9780547928227",
+      "price": "14.99",
+      "description": "Bilbo Baggins goes on an unexpected journey.",
+      "nbPages": 310,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg"
+    },
+    {
+      "id": 4,
+      "title": "The Fellowship of the Ring",
+      "authors": [
+        "J.R.R. Tolkien"
+      ],
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "isbn": "9780547928210",
+      "price": "15.99",
+      "description": "The first part of the Lord of the Rings.",
+      "nbPages": 423,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780547928210-L.jpg"
+    },
+    {
+      "id": 5,
+      "title": "The Two Towers",
+      "authors": [
+        "J.R.R. Tolkien"
+      ],
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "isbn": "9780547928203",
+      "price": "15.99",
+      "description": "The second part of the Lord of the Rings.",
+      "nbPages": 352,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780547928203-L.jpg"
+    },
+    {
+      "id": 6,
+      "title": "The Return of the King",
+      "authors": [
+        "J.R.R. Tolkien"
+      ],
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "isbn": "9780547928197",
+      "price": "16.99",
+      "description": "The final part of the Lord of the Rings.",
+      "nbPages": 416,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780547928197-L.jpg"
+    },
+    {
+      "id": 7,
+      "title": "A Game of Thrones",
+      "authors": [
+        "George R.R. Martin"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780553593716",
+      "price": "18.99",
+      "description": "Noble families vie for control of Westeros.",
+      "nbPages": 694,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780553593716-L.jpg"
+    },
+    {
+      "id": 8,
+      "title": "A Clash of Kings",
+      "authors": [
+        "George R.R. Martin"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780553579901",
+      "price": "19.99",
+      "description": "The war of the five kings.",
+      "nbPages": 768,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780553579901-L.jpg"
+    },
+    {
+      "id": 9,
+      "title": "A Storm of Swords",
+      "authors": [
+        "George R.R. Martin"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780553573428",
+      "price": "20.99",
+      "description": "The realm is torn by civil war.",
+      "nbPages": 973,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780553573428-L.jpg"
+    },
+    {
+      "id": 10,
+      "title": "The Name of the Wind",
+      "authors": [
+        "Patrick Rothfuss"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780756404741",
+      "price": "17.99",
+      "description": "The story of Kvothe, a legendary wizard.",
+      "nbPages": 662,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780756404741-L.jpg"
+    },
+    {
+      "id": 11,
+      "title": "The Wise Man's Fear",
+      "authors": [
+        "Patrick Rothfuss"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780756407919",
+      "price": "18.99",
+      "description": "Kvothe continues his journey.",
+      "nbPages": 994,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780756407919-L.jpg"
+    },
+    {
+      "id": 12,
+      "title": "Mistborn: The Final Empire",
+      "authors": [
+        "Brandon Sanderson"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780765311788",
+      "price": "16.99",
+      "description": "A heist to overthrow an immortal emperor.",
+      "nbPages": 541,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780765311788-L.jpg"
+    },
+    {
+      "id": 13,
+      "title": "The Well of Ascension",
+      "authors": [
+        "Brandon Sanderson"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780765316882",
+      "price": "17.99",
+      "description": "The sequel to Mistborn.",
+      "nbPages": 590,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780765316882-L.jpg"
+    },
+    {
+      "id": 14,
+      "title": "The Hero of Ages",
+      "authors": [
+        "Brandon Sanderson"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780765316899",
+      "price": "17.99",
+      "description": "The conclusion of the Mistborn trilogy.",
+      "nbPages": 572,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780765316899-L.jpg"
+    },
+    {
+      "id": 15,
+      "title": "The Way of Kings",
+      "authors": [
+        "Brandon Sanderson"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780765326355",
+      "price": "22.99",
+      "description": "Epic fantasy on the world of Roshar.",
+      "nbPages": 1007,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780765326355-L.jpg"
+    },
+    {
+      "id": 16,
+      "title": "Words of Radiance",
+      "authors": [
+        "Brandon Sanderson"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9780765326362",
+      "price": "23.99",
+      "description": "The second Stormlight Archive book.",
+      "nbPages": 1087,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780765326362-L.jpg"
+    },
+    {
+      "id": 17,
+      "title": "The Lies of Locke Lamora",
+      "authors": [
+        "Scott Lynch"
+      ],
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "isbn": "9780553588941",
+      "price": "16.99",
+      "description": "A thief and con artist in a fantasy city.",
+      "nbPages": 499,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780553588941-L.jpg"
+    },
+    {
+      "id": 18,
+      "title": "The Blade Itself",
+      "authors": [
+        "Joe Abercrombie"
+      ],
+      "genres": [
+        "Fantasy",
+        "Dark"
+      ],
+      "isbn": "9781591025948",
+      "price": "15.99",
+      "description": "Grimdark fantasy with morally gray characters.",
+      "nbPages": 515,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781591025948-L.jpg"
+    },
+    {
+      "id": 19,
+      "title": "The Poppy War",
+      "authors": [
+        "R.F. Kuang"
+      ],
+      "genres": [
+        "Fantasy",
+        "Dark"
+      ],
+      "isbn": "9780062662569",
+      "price": "16.99",
+      "description": "A war orphan rises through a military academy.",
+      "nbPages": 544,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780062662569-L.jpg"
+    },
+    {
+      "id": 20,
+      "title": "The Dragon Republic",
+      "authors": [
+        "R.F. Kuang"
+      ],
+      "genres": [
+        "Fantasy",
+        "Dark"
+      ],
+      "isbn": "9780062662637",
+      "price": "17.99",
+      "description": "The sequel to The Poppy War.",
+      "nbPages": 654,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780062662637-L.jpg"
+    },
+    {
+      "id": 21,
+      "title": "The Burning God",
+      "authors": [
+        "R.F. Kuang"
+      ],
+      "genres": [
+        "Fantasy",
+        "Dark"
+      ],
+      "isbn": "9780062662668",
+      "price": "18.99",
+      "description": "The conclusion of the trilogy.",
+      "nbPages": 640,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780062662668-L.jpg"
+    },
+    {
+      "id": 22,
+      "title": "Six of Crows",
+      "authors": [
+        "Leigh Bardugo"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9781627792127",
+      "price": "14.99",
+      "description": "A heist in a fantasy world.",
+      "nbPages": 465,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781627792127-L.jpg"
+    },
+    {
+      "id": 23,
+      "title": "Crooked Kingdom",
+      "authors": [
+        "Leigh Bardugo"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9781627792134",
+      "price": "15.99",
+      "description": "The sequel to Six of Crows.",
+      "nbPages": 536,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781627792134-L.jpg"
+    },
+    {
+      "id": 24,
+      "title": "Shadow and Bone",
+      "authors": [
+        "Leigh Bardugo"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9781250027436",
+      "price": "13.99",
+      "description": "A soldier discovers a power that could save her country.",
+      "nbPages": 358,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781250027436-L.jpg"
+    },
+    {
+      "id": 25,
+      "title": "Throne of Glass",
+      "authors": [
+        "Sarah J. Maas"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9781639730957",
+      "price": "14.99",
+      "description": "An assassin competes to become the king's champion.",
+      "nbPages": 406,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781639730957-L.jpg"
+    },
+    {
+      "id": 26,
+      "title": "A Court of Thorns and Roses",
+      "authors": [
+        "Sarah J. Maas"
+      ],
+      "genres": [
+        "Fantasy",
+        "Romance"
+      ],
+      "isbn": "9781635575569",
+      "price": "15.99",
+      "description": "A huntress is taken to a magical land.",
+      "nbPages": 432,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781635575569-L.jpg"
+    },
+    {
+      "id": 27,
+      "title": "The Priory of the Orange Tree",
+      "authors": [
+        "Samantha Shannon"
+      ],
+      "genres": [
+        "Fantasy",
+        "Epic"
+      ],
+      "isbn": "9781635570298",
+      "price": "24.99",
+      "description": "A standalone epic fantasy.",
+      "nbPages": 848,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781635570298-L.jpg"
+    },
+    {
+      "id": 28,
+      "title": "Jonathan Strange and Mr Norrell",
+      "authors": [
+        "Susanna Clarke"
+      ],
+      "genres": [
+        "Fantasy",
+        "Historical"
+      ],
+      "isbn": "9781638931038",
+      "price": "19.99",
+      "description": "Magicians in 19th century England.",
+      "nbPages": 846,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9781638931038-L.jpg"
+    },
+    {
+      "id": 29,
+      "title": "Good Omens",
+      "authors": [
+        "Neil Gaiman",
+        "Terry Pratchett"
+      ],
+      "genres": [
+        "Fantasy",
+        "Comedy"
+      ],
+      "isbn": "9780060853983",
+      "price": "14.99",
+      "description": "An angel and demon team up to stop the apocalypse.",
+      "nbPages": 412,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780060853983-L.jpg"
+    },
+    {
+      "id": 30,
+      "title": "American Gods",
+      "authors": [
+        "Neil Gaiman"
+      ],
+      "genres": [
+        "Fantasy",
+        "Urban"
+      ],
+      "isbn": "9780063081918",
+      "price": "16.99",
+      "description": "Old gods vs new gods in America.",
+      "nbPages": 465,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780063081918-L.jpg"
+    },
+    {
+      "id": 31,
+      "title": "The Ocean at the End of the Lane",
+      "authors": [
+        "Neil Gaiman"
+      ],
+      "genres": [
+        "Fantasy"
+      ],
+      "isbn": "9780062459367",
+      "price": "13.99",
+      "description": "A man returns to his childhood home.",
+      "nbPages": 181,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780062459367-L.jpg"
+    },
+    {
+      "id": 32,
+      "title": "The Chronicles of Narnia",
+      "authors": [
+        "C.S. Lewis"
+      ],
+      "genres": [
+        "Fantasy",
+        "Children"
+      ],
+      "isbn": "9780066238500",
+      "price": "24.99",
+      "description": "Seven tales of the land of Narnia.",
+      "nbPages": 767,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780066238500-L.jpg"
+    },
+    {
+      "id": 33,
+      "title": "Eragon",
+      "authors": [
+        "Christopher Paolini"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780375826696",
+      "price": "12.99",
+      "description": "A farm boy finds a dragon egg.",
+      "nbPages": 509,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780375826696-L.jpg"
+    },
+    {
+      "id": 34,
+      "title": "Eldest",
+      "authors": [
+        "Christopher Paolini"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780375840401",
+      "price": "13.99",
+      "description": "The sequel to Eragon.",
+      "nbPages": 668,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780375840401-L.jpg"
+    },
+    {
+      "id": 35,
+      "title": "The Golden Compass",
+      "authors": [
+        "Philip Pullman"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780679879244",
+      "price": "12.99",
+      "description": "A girl travels to the Arctic to rescue her friend.",
+      "nbPages": 399,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780679879244-L.jpg"
+    },
+    {
+      "id": 36,
+      "title": "The Subtle Knife",
+      "authors": [
+        "Philip Pullman"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780679879251",
+      "price": "12.99",
+      "description": "The second book of His Dark Materials.",
+      "nbPages": 326,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780679879251-L.jpg"
+    },
+    {
+      "id": 37,
+      "title": "The Amber Spyglass",
+      "authors": [
+        "Philip Pullman"
+      ],
+      "genres": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "isbn": "9780679879268",
+      "price": "13.99",
+      "description": "The conclusion of the trilogy.",
+      "nbPages": 518,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780679879268-L.jpg"
+    },
+    {
+      "id": 38,
+      "title": "The Witcher: The Last Wish",
+      "authors": [
+        "Andrzej Sapkowski"
+      ],
+      "genres": [
+        "Fantasy"
+      ],
+      "isbn": "9780316029186",
+      "price": "14.99",
+      "description": "Short stories about Geralt of Rivia.",
+      "nbPages": 353,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780316029186-L.jpg"
+    },
+    {
+      "id": 39,
+      "title": "Sword of Destiny",
+      "authors": [
+        "Andrzej Sapkowski"
+      ],
+      "genres": [
+        "Fantasy"
+      ],
+      "isbn": "9780316143182",
+      "price": "14.99",
+      "description": "More stories of Geralt.",
+      "nbPages": 384,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780316143182-L.jpg"
+    },
+    {
+      "id": 40,
+      "title": "Blood of Elves",
+      "authors": [
+        "Andrzej Sapkowski"
+      ],
+      "genres": [
+        "Fantasy"
+      ],
+      "isbn": "9780316029193",
+      "price": "15.99",
+      "description": "The first Witcher novel.",
+      "nbPages": 320,
+      "authorUserId": 1,
+      "posterUrl": "https://covers.openlibrary.org/b/isbn/9780316029193-L.jpg"
+    }
+  ]
+}

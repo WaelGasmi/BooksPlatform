@@ -1,0 +1,145 @@
+@page "/catalogue"
+@inject ApiClient Api
+
+<PageTitle>Catalogue — MediaLib</PageTitle>
+
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Explorer</p>
+        <h1>Catalogue</h1>
+        <p class="muted">Recherchez un titre, un auteur ou parcourez les rayons.</p>
+    </div>
+    <span class="result-count">@(_page?.TotalCount ?? 0) livre(s)</span>
+</div>
+
+<form class="filters" @onsubmit="RechercherAsync" @onsubmit:preventDefault>
+    <div class="filter-search">
+        <input class="form-control" @bind="_recherche" placeholder="Titre, auteur ou ISBN…" aria-label="Recherche" />
+    </div>
+    <select class="form-select" @bind="_categorieId" aria-label="Catégorie">
+        <option value="0">Toutes les catégories</option>
+        @foreach (var categorie in _categories)
+        {
+            <option value="@categorie.Id">@categorie.Libelle</option>
+        }
+    </select>
+    <select class="form-select" @bind="_tri" aria-label="Tri">
+        <option value="titre">Titre (A → Z)</option>
+        <option value="titre_desc">Titre (Z → A)</option>
+        <option value="annee_desc">Année (récent)</option>
+        <option value="annee">Année (ancien)</option>
+        <option value="auteur">Auteur</option>
+        <option value="recent">Ajout récent</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Rechercher</button>
+</form>
+
+@if (_chargement)
+{
+    <div class="loading-state">Chargement des livres…</div>
+}
+else if (_erreur is not null)
+{
+    <div class="alert alert-danger">@_erreur</div>
+}
+else if (_page is null || _page.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h3>Aucun résultat</h3>
+        <p>Essayez un autre mot-clé ou retirez les filtres.</p>
+    </div>
+}
+else
+{
+    <div class="book-grid">
+        @foreach (var livre in _page.Items)
+        {
+            <LivreCard Livre="livre" />
+        }
+    </div>
+
+    <nav class="pagination-bar" aria-label="Pagination">
+        <button class="btn btn-outline-dark" disabled="@(!_page.ADesPrecedents)" @onclick="() => AllerPageAsync(_page.Page - 1)">
+            ← Précédent
+        </button>
+        <span>Page @_page.Page sur @Math.Max(1, _page.TotalPages)</span>
+        <button class="btn btn-outline-dark" disabled="@(!_page.ADesSuivants)" @onclick="() => AllerPageAsync(_page.Page + 1)">
+            Suivant →
+        </button>
+    </nav>
+}
+
+@code {
+    private PageResult<LivreDto>? _page;
+    private IReadOnlyList<CategorieDto> _categories = [];
+    private string? _recherche;
+    private int _categorieId;
+    private string _tri = "titre";
+    private bool _chargement = true;
+    private string? _erreur;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _categories = await Api.ObtenirCategoriesAsync();
+            await ChargerAsync(1);
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private async Task RechercherAsync()
+    {
+        _chargement = true;
+        _erreur = null;
+        try
+        {
+            await ChargerAsync(1);
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private async Task AllerPageAsync(int page)
+    {
+        _chargement = true;
+        try
+        {
+            await ChargerAsync(page);
+        }
+        catch (ApiClientException ex)
+        {
+            _erreur = ex.Message;
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private Task ChargerAsync(int page) =>
+        ChargerPageAsync(page);
+
+    private async Task ChargerPageAsync(int page)
+    {
+        _page = await Api.ObtenirLivresAsync(
+            string.IsNullOrWhiteSpace(_recherche) ? null : _recherche,
+            _categorieId > 0 ? _categorieId : null,
+            _tri,
+            page,
+            12);
+    }
+}

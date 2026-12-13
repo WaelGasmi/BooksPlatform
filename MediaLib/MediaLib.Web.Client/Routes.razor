@@ -1,0 +1,19 @@
+@using Microsoft.AspNetCore.Components.Authorization
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(Program).Assembly"
+            NotFoundPage="typeof(MediaLib.Web.Client.Pages.NotFound)">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="routeData"
+                                DefaultLayout="typeof(MediaLib.Web.Client.Layout.MainLayout)">
+                <NotAuthorized>
+                    <MediaLib.Web.Client.Layout.RedirectToLogin />
+                </NotAuthorized>
+                <Authorizing>
+                    <div class="loading-state">Vérification de votre session…</div>
+                </Authorizing>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+    </Router>
+</CascadingAuthenticationState>

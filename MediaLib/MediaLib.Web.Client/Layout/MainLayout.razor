@@ -1,0 +1,50 @@
+﻿@inherits LayoutComponentBase
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+<div class="page">
+    <aside class="sidebar">
+        <NavMenu />
+    </aside>
+
+    <main>
+        <header class="top-row">
+            <a class="mobile-brand" href="/">MediaLib</a>
+            <div class="session-actions">
+                <AuthorizeView>
+                    <Authorized Context="auth">
+                        <span class="user-chip" title="@auth.User.Identity?.Name">@auth.User.Identity?.Name</span>
+                        <a class="btn btn-sm btn-outline-light" href="profil">Mon profil</a>
+                        <button class="btn btn-sm btn-light" @onclick="SeDeconnecter">Déconnexion</button>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="btn btn-sm btn-light" href="connexion">Connexion</a>
+                        <a class="btn btn-sm btn-outline-light" href="inscription">Inscription</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </header>
+
+        <article class="content">
+            @Body
+        </article>
+
+        <footer class="app-footer">
+            <span>MediaLib</span> · Médiathèque municipale · ASP.NET Core 10 + Blazor WebAssembly
+        </footer>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Une erreur inattendue est survenue.
+    <a href="." class="reload">Recharger</a>
+    <span class="dismiss">✕</span>
+</div>
+
+@code {
+    private async Task SeDeconnecter()
+    {
+        await Api.DeconnecterAsync();
+        Navigation.NavigateTo("/");
+    }
+}

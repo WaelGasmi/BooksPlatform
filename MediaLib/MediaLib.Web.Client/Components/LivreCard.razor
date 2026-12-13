@@ -1,0 +1,36 @@
+@if (Livre is not null)
+{
+    <a class="book-card" href="@($"/livres/{Livre.Id}")">
+        <div class="book-cover" style="--cover-hue:@Hue">
+            @if (!string.IsNullOrWhiteSpace(Livre.CouvertureUrl))
+            {
+                <img src="@Livre.CouvertureUrl" alt="Couverture de @Livre.Titre" loading="lazy" />
+            }
+            else
+            {
+                <span class="cover-title">@Livre.Titre</span>
+                <span class="cover-author">@Livre.Auteur</span>
+            }
+            @if (!Livre.Disponible)
+            {
+                <span class="cover-badge">Indisponible</span>
+            }
+        </div>
+        <div class="book-card-body">
+            <h3>@Livre.Titre</h3>
+            <p class="book-author">@Livre.Auteur</p>
+            <div class="book-meta">
+                <span class="badge-category">@Livre.Categorie</span>
+                <span class="availability @(Livre.Disponible ? "is-available" : "is-out")">
+                    @(Livre.Disponible ? $"{Livre.NombreDisponibles} dispo." : "Épuisé")
+                </span>
+            </div>
+        </div>
+    </a>
+}
+
+@code {
+    [Parameter, EditorRequired] public LivreDto Livre { get; set; } = default!;
+
+    private int Hue => (Livre.Id * 47) % 360;
+}
