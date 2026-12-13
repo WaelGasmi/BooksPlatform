@@ -1102,25 +1102,6 @@ main {
     font-size: .8rem;
 }
 
-.demo-box {
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-    margin-top: 1.5rem;
-    padding: .85rem 1rem;
-    background: var(--muted);
-    border: 1px dashed #cbd5e1;
-    border-radius: var(--radius-xs);
-    font-size: .76rem;
-    color: var(--muted-foreground);
-}
-
-.demo-box strong {
-    color: var(--foreground);
-    font-size: .78rem;
-    margin-bottom: .15rem;
-}
-
 .auth-aside,
 .auth-aside-register {
     position: relative;
